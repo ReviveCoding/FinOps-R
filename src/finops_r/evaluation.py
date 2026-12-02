@@ -235,10 +235,12 @@ def _bootstrap_clusters(
     if pd.isna(group_values).any():
         raise ValueError("bootstrap groups must not contain missing values")
     codes, unique_groups = pd.factorize(group_values, sort=True)
-    clusters = tuple(np.flatnonzero(codes == index) for index in range(len(unique_groups)))
-    if not clusters:
+    if len(unique_groups) == 0:
         raise ValueError("bootstrap groups must not be empty")
-    return clusters, "group"
+    # Keep factorized group order and original row order within each group.
+    ordered_rows = np.argsort(codes, kind="stable")
+    boundaries = np.cumsum(np.bincount(codes))[:-1]
+    return tuple(np.split(ordered_rows, boundaries)), "group"
 
 
 def _draw_cluster_sample(rng: np.random.Generator, clusters: tuple[np.ndarray, ...]) -> np.ndarray:
