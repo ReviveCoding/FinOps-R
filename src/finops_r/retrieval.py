@@ -131,7 +131,12 @@ class BM25Index:
         self.documents = tuple(sorted(documents, key=lambda item: item.document_id))
         self.k1 = float(k1)
         self.b = float(b)
-        self._tokens = {item.document_id: tokenize(item.text) for item in self.documents}
+        self._frequencies = {
+            item.document_id: Counter(tokenize(item.text)) for item in self.documents
+        }
+        self._lengths = {
+            document_id: counts.total() for document_id, counts in self._frequencies.items()
+        }
 
     def eligible_documents(self, decision_time: datetime) -> list[EvidenceDocument]:
         return [item for item in self.documents if item.eligible_at(decision_time)]
@@ -145,16 +150,15 @@ class BM25Index:
         eligible = self.eligible_documents(decision_time)
         if not eligible:
             return []
-        token_lists = [self._tokens[item.document_id] for item in eligible]
-        lengths = np.asarray([len(tokens) for tokens in token_lists], dtype=float)
-        average_length = float(lengths.mean()) if len(lengths) else 1.0
-        document_frequency = Counter(
-            term for tokens in token_lists for term in set(tokens) if term in set(query_terms)
-        )
+        counts = [self._frequencies[item.document_id] for item in eligible]
+        lengths = np.asarray([self._lengths[item.document_id] for item in eligible], dtype=float)
+        average_length = float(lengths.mean())
+        document_frequency = {
+            term: sum(term in frequencies for frequencies in counts) for term in set(query_terms)
+        }
         scores: list[tuple[float, EvidenceDocument]] = []
         n_documents = len(eligible)
-        for document, tokens in zip(eligible, token_lists, strict=True):
-            frequencies = Counter(tokens)
+        for document, frequencies in zip(eligible, counts, strict=True):
             score = 0.0
             for term in query_terms:
                 frequency = frequencies.get(term, 0)
@@ -163,7 +167,9 @@ class BM25Index:
                 df = document_frequency[term]
                 inverse_document_frequency = math.log(1.0 + (n_documents - df + 0.5) / (df + 0.5))
                 norm = frequency + self.k1 * (
-                    1.0 - self.b + self.b * len(tokens) / max(average_length, 1e-12)
+                    1.0
+                    - self.b
+                    + self.b * self._lengths[document.document_id] / max(average_length, 1e-12)
                 )
                 score += inverse_document_frequency * frequency * (self.k1 + 1.0) / norm
             scores.append((float(score), document))
