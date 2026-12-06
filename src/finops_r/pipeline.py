@@ -349,6 +349,88 @@ def _evaluate_candidate(
     }
 
 
+def _decision_sweep_tables(
+    test_raw: pd.DataFrame,
+    results: dict[str, Any],
+    config: dict[str, Any],
+    c5_disagreement: np.ndarray,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    frontier_records: list[dict[str, Any]] = []
+    frontier_policies: tuple[tuple[str, ReviewPolicy], ...] = (
+        ("C1", "confidence"),
+        ("C5", "evr"),
+    )
+    for capacity in np.linspace(0.0, 0.4, 9):
+        for candidate_id, policy in frontier_policies:
+            result = results[candidate_id]
+            disagreement = c5_disagreement if candidate_id == "C5" else None
+            routes = route_decisions(
+                test_raw,
+                result["predictions"]["predicted_cause"].to_numpy(),
+                result["probabilities"],
+                policy=policy,
+                review_capacity=float(capacity),
+                human_correction_probability=float(config["human_correction_probability"]),
+                review_cost=float(config["review_cost"]),
+                disagreement=disagreement,
+                envelopes=result["envelopes"],
+            )
+            values, _ = decision_metrics(
+                test_raw,
+                result["predictions"]["proposed_action"].to_numpy(),
+                routes,
+                float(config["human_correction_probability"]),
+                float(config["review_cost"]),
+                float(config.get("hold_cost_fraction", 0.10)),
+                float(config.get("hold_fixed_cost", 0.10)),
+            )
+            frontier_records.append(
+                {"candidate_id": candidate_id, "review_capacity": float(capacity), **values}
+            )
+    frontier = pd.DataFrame(frontier_records)
+
+    sensitivity_records: list[dict[str, Any]] = []
+    for human_probability in (0.60, 0.85, 0.95):
+        routes_by_candidate = {}
+        for candidate_id, policy in frontier_policies:
+            result = results[candidate_id]
+            disagreement = c5_disagreement if candidate_id == "C5" else None
+            routes_by_candidate[candidate_id] = route_decisions(
+                test_raw,
+                result["predictions"]["predicted_cause"].to_numpy(),
+                result["probabilities"],
+                policy=policy,
+                review_capacity=float(config["review_capacity"]),
+                human_correction_probability=human_probability,
+                review_cost=float(config["review_cost"]),
+                disagreement=disagreement,
+                envelopes=result["envelopes"],
+            )
+        for hold_fraction in (0.00, 0.05, 0.10, 0.20):
+            for candidate_id, _policy in frontier_policies:
+                result = results[candidate_id]
+                routes = routes_by_candidate[candidate_id]
+                values, _ = decision_metrics(
+                    test_raw,
+                    result["predictions"]["proposed_action"].to_numpy(),
+                    routes,
+                    human_probability,
+                    float(config["review_cost"]),
+                    hold_fraction,
+                    float(config.get("hold_fixed_cost", 0.10)),
+                )
+                sensitivity_records.append(
+                    {
+                        "candidate_id": candidate_id,
+                        "human_correction_probability": human_probability,
+                        "hold_cost_fraction": hold_fraction,
+                        **values,
+                    }
+                )
+    sensitivity = pd.DataFrame(sensitivity_records)
+    return frontier, sensitivity
+
+
 def run_project(config_path: Path, output_root_override: Path | None = None) -> Path:
     """Run in an isolated temporary tree and remove all staging on every exit path."""
     resolved_config = config_path.resolve()
@@ -625,82 +707,10 @@ def _run_project(
     if results["C5"]["envelopes"] is not None:
         atomic_csv(run_dir / "traces" / "action_envelopes.csv", results["C5"]["envelopes"])
 
-    frontier_records: list[dict[str, Any]] = []
-    frontier_policies: tuple[tuple[str, ReviewPolicy], ...] = (
-        ("C1", "confidence"),
-        ("C5", "evr"),
+    frontier, sensitivity = _decision_sweep_tables(
+        test_raw, results, config, models["C4"].disagreement(frames["C5"]["test"])
     )
-    for capacity in np.linspace(0.0, 0.4, 9):
-        for candidate_id, policy in frontier_policies:
-            result = results[candidate_id]
-            disagreement = (
-                models["C4"].disagreement(frames["C5"]["test"]) if candidate_id == "C5" else None
-            )
-            routes = route_decisions(
-                test_raw,
-                result["predictions"]["predicted_cause"].to_numpy(),
-                result["probabilities"],
-                policy=policy,
-                review_capacity=float(capacity),
-                human_correction_probability=float(config["human_correction_probability"]),
-                review_cost=float(config["review_cost"]),
-                disagreement=disagreement,
-                envelopes=result["envelopes"],
-            )
-            values, _ = decision_metrics(
-                test_raw,
-                result["predictions"]["proposed_action"].to_numpy(),
-                routes,
-                float(config["human_correction_probability"]),
-                float(config["review_cost"]),
-                float(config.get("hold_cost_fraction", 0.10)),
-                float(config.get("hold_fixed_cost", 0.10)),
-            )
-            frontier_records.append(
-                {"candidate_id": candidate_id, "review_capacity": float(capacity), **values}
-            )
-    frontier = pd.DataFrame(frontier_records)
     atomic_csv(run_dir / "metrics" / "decision_scenarios.csv", frontier)
-
-    sensitivity_records: list[dict[str, Any]] = []
-    for human_probability in (0.60, 0.85, 0.95):
-        for hold_fraction in (0.00, 0.05, 0.10, 0.20):
-            for candidate_id, policy in frontier_policies:
-                result = results[candidate_id]
-                disagreement = (
-                    models["C4"].disagreement(frames["C5"]["test"])
-                    if candidate_id == "C5"
-                    else None
-                )
-                routes = route_decisions(
-                    test_raw,
-                    result["predictions"]["predicted_cause"].to_numpy(),
-                    result["probabilities"],
-                    policy=policy,
-                    review_capacity=float(config["review_capacity"]),
-                    human_correction_probability=human_probability,
-                    review_cost=float(config["review_cost"]),
-                    disagreement=disagreement,
-                    envelopes=result["envelopes"],
-                )
-                values, _ = decision_metrics(
-                    test_raw,
-                    result["predictions"]["proposed_action"].to_numpy(),
-                    routes,
-                    human_probability,
-                    float(config["review_cost"]),
-                    hold_fraction,
-                    float(config.get("hold_fixed_cost", 0.10)),
-                )
-                sensitivity_records.append(
-                    {
-                        "candidate_id": candidate_id,
-                        "human_correction_probability": human_probability,
-                        "hold_cost_fraction": hold_fraction,
-                        **values,
-                    }
-                )
-    sensitivity = pd.DataFrame(sensitivity_records)
     atomic_csv(run_dir / "metrics" / "decision_sensitivity.csv", sensitivity)
 
     bootstrap = paired_bootstrap_delta(
