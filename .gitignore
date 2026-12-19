@@ -30,3 +30,6 @@ data/external/
 Thumbs.db
 .idea/
 .vscode/
+
+# Local markers for files absent from a specific Hub revision.
+models/huggingface/**/.no_exist/
