@@ -63,3 +63,13 @@ The scientific result remains deliberately negative: the guarded C5 candidate do
 Local Linux/Python 3.12 qualification covered two consecutive 70-test suites (36 subtests) with 86.81% branch coverage, a 70-test installed-wheel suite, two 1,200-case installed-wheel E2E runs, fresh network-resolved wheel and sdist installation, 59-file artifact reload, actual TCP API lifecycle checks, attached-data validation, failure injection, lint, format, static typing and a no-known-vulnerability dependency audit. It also exercises stable-byte model loading, review-threshold tie safety, bounded immutable ISO staging and graceful Windows service-stop semantics. GitHub-hosted, Windows, Python 3.11 and Docker execution require their own retained evidence and are not claimed here.
 
 See `docs/release_qualification.md`, `qualification_manifest.json` and `release_bundle_manifest.json` for the exact evidence and conditional items.
+
+## Technical report · 25 December 2026
+
+Post-trade exception handling at twenty percent review capacity
+
+The extra 62.18 harm units per thousand cases outweigh the small classification gain under the study's routing objective. A useful validation target is the harm a reviewer can actually prevent on the marginal case.
+
+[PDF](TECHNICAL_REPORT.pdf) · [LaTeX source](TECHNICAL_REPORT.tex) · [Short report](TECHNICAL_REPORT.md)
+
+Build the PDF from the repository root with two runs of `pdflatex TECHNICAL_REPORT.tex`.

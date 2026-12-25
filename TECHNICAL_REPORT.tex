@@ -1,0 +1,184 @@
+% Build with pdfLaTeX. All tables and references are embedded.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathpazo}
+\usepackage[scaled=.92]{helvet}
+\usepackage{courier,geometry,booktabs,tabularx,xcolor,graphicx,hyperref}
+\geometry{top=1.08in,bottom=1.02in,left=1.04in,right=1.04in,headheight=16pt,headsep=23pt,footskip=34pt}
+\definecolor{Ink}{HTML}{162F46}
+\definecolor{Teal}{HTML}{006E68}
+\definecolor{Mist}{HTML}{EDF5F3}
+\definecolor{Muted}{HTML}{455D6A}
+\hypersetup{pdftitle={Post-trade exception handling at twenty percent review capacity},pdfauthor={Jinwoo Bae},colorlinks=true,urlcolor=Teal,linkcolor=Teal,pdfdisplaydoctitle=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{4.5pt}
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
+\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+\newcommand{\mathline}[1]{\par\begingroup
+\setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
+\colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
+\newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\makeatletter
+\def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize FinOps-R}}
+\def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{research}
+\begin{document}
+\color{Ink}
+\linespread{1.075}\selectfont
+
+
+\pdfbookmark[0]{Post-trade exception handling at twenty percent review capacity}{opening}
+
+\kicker{01\quad RESEARCH QUESTION}
+
+{\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries Post-trade exception handling at twenty percent review capacity\par}
+
+{\small\sffamily Jinwoo Bae\quad\textcolor{Muted}{25 December 2026}\par}
+
+\textcolor{Teal}{\rule{\linewidth}{.9pt}}
+
+The locked FinOps-R study asks whether a more elaborate routing policy reduces harm after manual review. TradeOps-Sim supplies the cases and outcomes. The study separates the model decision from tests of whether a workflow can resume safely.
+
+\sub{Main finding}
+
+The extra 62.18 harm units per thousand cases outweigh the small classification gain under the study's routing objective. A useful validation target is the harm a reviewer can actually prevent on the marginal case.
+
+\sub{Model comparison}
+
+C1 uses histogram gradient boosting. C3 adds a train-fitted domain representation. C5 combines ensemble evidence, reference features, action evidence, calibration and review allocation. The primary test compares C5 with C1 on entity-disjoint cases at the same 20\% simulated manual capacity. Harm after routing is the decision endpoint. Macro-F1 measures classification before the full consequence of a routing error is known.
+
+\medskip
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.4\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.24\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Comparison & \bfseries\color{Teal} Endpoint & \bfseries\color{Teal} Study scope \\
+\midrule
+C1, C3 and C5 & Harm after capacity-limited review & TradeOps-Sim \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/FinOps-R/tree/07de57e2a6d3fbae3b04c4f0483b21651943dc14}{\texttt{07de57e2a6d3}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
+\normalsize
+
+\chaptertitle{02\quad EVIDENCE}{Experimental record}
+
+\begingroup 
+
+\sub{Entity-disjoint evaluation}
+
+\par\begingroup\sffamily\small\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.28\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.26\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.46\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Candidate & \bfseries\color{Teal} Macro-F1 & \bfseries\color{Teal} Residual harm per 1,000 \\
+\midrule
+C1 & 0.96310 & 74.75 \\
+C3 & 0.96558 & 68.22 \\
+C5 & 0.96449 & 136.93 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+In the 12,000-case reference study, C5 improved macro-F1 by 0.00139 over C1 yet incurred 62.18 more harm units per 1,000. The paired interval for C1 minus C5 was [\ensuremath{-}0.09271, \ensuremath{-}0.03547] per case. Under stress, C5 required 36.30\% manual intervention and harm rose to 362.71 per 1,000 versus 141.45 for C1. C3's macro-F1 difference had a cluster-bootstrap interval of [\ensuremath{-}0.00189, 0.00717].
+
+\sub{Numerical check}
+
+\mathline{1000(0.13693-0.07475)=62.18}
+
+Converting the signed interval to C5 minus C1 per thousand gives [35.47, 92.71]. Both the subtraction order and units must change when interpreting the published interval alongside the table.
+
+\endgroup
+
+\chaptertitle{03\quad ANALYSIS}{Ranking trade exceptions by avoidable loss}
+
+For trade $i$ let $a_i$ and $r_i$ denote the expected harm under automated and reviewed handling. Include review delay in $r_i$. Assume one slot per case and no change in the resolution of other cases. Define $b_i=a_i-r_i$.
+
+\sub{Proposition}
+
+Under an upper limit of $k$ reviews, selecting up to $k$ of the largest positive benefits minimizes expected total harm.
+
+\mathline{H(S)=\sum_i a_i-\sum_{i\in S} b_i,\qquad |S|\le k.}
+
+\textbf{Derivation.} Remove any negative-benefit case to improve the objective. If a selected case has a smaller benefit than an unselected one, exchanging them lowers harm by their benefit difference. Repeat until no such pair remains. Macro-F1 contains neither the loss weights nor the reviewer response and cannot determine this ordering.
+
+\sub{Sensitivity to assumptions}
+
+\par\begingroup\sffamily\small\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.32\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Review share, \% & \bfseries\color{Teal} Slots per 1,000 & \bfseries\color{Teal} Extra benefit per slot \\
+\midrule
+5 & 50 & 1.2436 \\
+10 & 100 & 0.6218 \\
+15 & 150 & 0.414533 \\
+20 & 200 & 0.3109 \\
+25 & 250 & 0.24872 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+For illustration, distribute the observed C5 deficit uniformly over the displayed number of slots. At 20\% each slot would have to avert an additional 0.3109 harm units on average to close the gap. The hypothetical rows keep the deficit fixed. They are not results at new budgets.
+
+\chaptertitle{04\quad VERIFICATION}{Replaying a capacity constraint}
+
+\kicker{Audit unit\quad entity-disjoint trade}
+
+Reconstruct the 20\% queue before applying resolution costs. Compare a case that changes predicted class but stays in the queue with one that keeps its class but changes routing. Preserve related entities in the same bootstrap draw. Audit the nine workflow scenarios against their own execution log.
+
+\sub{Statistical considerations}
+
+A fixed threshold and a fixed workload answer different questions. Let $a_i$ be the review decision, $c_i$ the required capacity and $h_i$ the loss associated with an unresolved case. If $u_i$ is the fraction of that loss prevented by review, a simple accounting check is
+
+\mathline{\sum_i a_i c_i\le B,\qquad H=\sum_i h_i(1-a_i u_i).}
+
+With identical costs, constant unit benefit and perfect review, the score reduces to the count of missed positives. Unequal stakes or review durations break this equivalence. The expression also omits interactions between cases. When service delay alters later outcomes, use the recorded replay to measure those interactions.
+
+To check stability near the boundary, rebuild the queue from the scores using the stored tie rule. Log the last admitted and first excluded case. Reapply the capacity rule in each new cohort if service is allocated by rank. Holding the previously selected records fixed instead estimates performance conditional on that historical selection.
+
+\sub{Qualification and replay}
+
+Stage 5 binds the fixed model record to nine Stage 4 orchestration scenarios. The latter recorded zero duplicate simulation effects and zero external executions. Check the model run identity and the orchestration record separately before reconciling their dispositions. Integrated qualification passed, model promotion remained on hold and the archived release decision awaited external CI. C1 remains the reference. The software checks cannot turn the adverse harm comparison into a model improvement.
+
+\chaptertitle{05\quad SOURCES}{Evidence and references}
+
+\sub{FinOps-R}
+
+{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+
+\begingroup\small\raggedright
+
+\entry{R1}{\href{https://github.com/ReviveCoding/FinOps-R/blob/07de57e2a6d3fbae3b04c4f0483b21651943dc14/README.md}{Project documentation}}
+
+\entry{R2}{\href{https://github.com/ReviveCoding/FinOps-R/blob/07de57e2a6d3fbae3b04c4f0483b21651943dc14/artifacts/qualification/integrated_stage5_v1r1/INTEGRATED_QUALIFICATION_REPORT.md}{artifacts/\allowbreak{}qualification/\allowbreak{}integrated\_\allowbreak{}stage5\_\allowbreak{}v1r1/\allowbreak{}INTEGRATED\_\allowbreak{}QUALIFICATION\_\allowbreak{}REPORT.md}}
+
+\entry{R3}{\href{https://github.com/ReviveCoding/FinOps-R/blob/07de57e2a6d3fbae3b04c4f0483b21651943dc14/docs/INTEGRATED_QUALIFICATION_STAGE5.md}{docs/\allowbreak{}INTEGRATED\_\allowbreak{}QUALIFICATION\_\allowbreak{}STAGE5.md}}
+
+\entry{R4}{\href{https://github.com/ReviveCoding/FinOps-R/blob/07de57e2a6d3fbae3b04c4f0483b21651943dc14/artifacts/qualification/integrated_stage5_v1r1/integrated_qualification_decision.json}{artifacts/\allowbreak{}qualification/\allowbreak{}integrated\_\allowbreak{}stage5\_\allowbreak{}v1r1/\allowbreak{}integrated\_\allowbreak{}qualification\_\allowbreak{}decision.json}}
+
+\endgroup
+
+\sub{Methods and data}
+
+Reject-option theory [M1] and selective classification [M2] treat the cost or coverage of withheld decisions. The FinOps simulation adds a finite review budget and case-specific consequences. The F1 analysis [M3] concerns an earlier classification stage.
+
+\begingroup\small\raggedright
+
+\entry{M1}{\href{https://doi.org/10.1109/TIT.1970.1054406}{C. K. Chow (1970). On optimum recognition error and reject tradeoff. IEEE Transactions on Information Theory. 10.1109/TIT.1970.1054406}}
+
+\entry{M2}{\href{https://arxiv.org/abs/1705.08500}{Yonatan Geifman, Ran El-Yaniv (2017). Selective Classification for Deep Neural Networks. arXiv 1705.08500.}}
+
+\entry{M3}{\href{https://arxiv.org/abs/1402.1892}{Zachary Chase Lipton, Charles Elkan, Balakrishnan Narayanaswamy (2014). Thresholding Classifiers to Maximize F1 Score. arXiv 1402.1892.}}
+
+\endgroup
+
+\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+{\small\sffamily\href{https://github.com/ReviveCoding/FinOps-R}{ReviveCoding / FinOps-R}\par}
+
+\end{document}
