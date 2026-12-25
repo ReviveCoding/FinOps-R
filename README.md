@@ -160,3 +160,5 @@ Use FinOps-R for offline controlled research, reproducibility demonstrations and
 - [SEC Fails-to-Deliver data](https://www.sec.gov/data-research/sec-markets-data/fails-deliver-data)
 
 MIT licensed. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [CITATION.cff](CITATION.cff).
+
+[Technical report](TECHNICAL_REPORT.md)
