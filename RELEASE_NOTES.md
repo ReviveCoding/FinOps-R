@@ -70,6 +70,8 @@ Post-trade exception handling at twenty percent review capacity
 
 The extra 62.18 harm units per thousand cases outweigh the small classification gain under the study's routing objective. A useful validation target is the harm a reviewer can actually prevent on the marginal case.
 
+The expanded edition includes “The intervention budget in the simulator” and the supporting calculations (7 pages).
+
 [PDF](TECHNICAL_REPORT.pdf) · [LaTeX source](TECHNICAL_REPORT.tex) · [Short report](TECHNICAL_REPORT.md)
 
 Build the PDF from the repository root with two runs of `pdflatex TECHNICAL_REPORT.tex`.

@@ -16,27 +16,33 @@
 \setlength{\tabcolsep}{4.5pt}
 \raggedbottom
 \setlength{\emergencystretch}{3em}
-\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\sub}[1]{\subsection{#1}}
 \newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
-\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+
 \newcommand{\mathline}[1]{\par\begingroup
 \setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
 \colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
 \newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\setcounter{secnumdepth}{1}
+\clubpenalty=7000\widowpenalty=7000\displaywidowpenalty=7000
 \makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.6ex plus -.6ex minus -.1ex}{.7ex}{\raggedright\color{Ink}\LARGE\sffamily\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-1.6ex plus -.2ex}{.2ex}{\raggedright\color{Teal}\large\sffamily\bfseries}}
 \def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize FinOps-R}}
 \def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
 \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
 \makeatother
 \pagestyle{research}
 \begin{document}
+
+
 \color{Ink}
 \linespread{1.075}\selectfont
 
 
 \pdfbookmark[0]{Post-trade exception handling at twenty percent review capacity}{opening}
 
-\kicker{01\quad RESEARCH QUESTION}
+\kicker{RESEARCH QUESTION}
 
 {\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries Post-trade exception handling at twenty percent review capacity\par}
 
@@ -46,11 +52,11 @@
 
 The locked FinOps-R study asks whether a more elaborate routing policy reduces harm after manual review. TradeOps-Sim supplies the cases and outcomes. The study separates the model decision from tests of whether a workflow can resume safely.
 
-\sub{Main finding}
+\textsf{\bfseries\color{Teal}Principal finding.}\enspace
 
 The extra 62.18 harm units per thousand cases outweigh the small classification gain under the study's routing objective. A useful validation target is the harm a reviewer can actually prevent on the marginal case.
 
-\sub{Model comparison}
+\section{Model comparison}
 
 C1 uses histogram gradient boosting. C3 adds a train-fitted domain representation. C5 combines ensemble evidence, reference features, action evidence, calibration and review allocation. The primary test compares C5 with C1 on entity-disjoint cases at the same 20\% simulated manual capacity. Harm after routing is the decision endpoint. Macro-F1 measures classification before the full consequence of a routing error is known.
 
@@ -65,11 +71,27 @@ C1, C3 and C5 & Harm after capacity-limited review & TradeOps-Sim \\
 \bottomrule
 \end{tabular}\par\endgroup
 
-\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/FinOps-R/tree/07de57e2a6d3fbae3b04c4f0483b21651943dc14}{\texttt{07de57e2a6d3}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
 
 \normalsize
 
-\chaptertitle{02\quad EVIDENCE}{Experimental record}
+
+
+\section{The intervention budget in the simulator}
+
+The locked study contains 12,000 simulated cases. Entity identity assigns all related cases to the same partition. The label space has a no-exception class and 13 operational root causes. C1, C3 and C5 can rank causes differently even when they recommend the same action. The comparison counts errors on the proposed action before intervention and charges the route actually taken.
+
+\subsection{Conditional cost of each route}
+
+For harm $h$ and probability $p$ that the proposed action is wrong, an automatic action has expected harm $ph$. Review removes 85\% of wrong-action harm and costs 0.10. Holding the action incurs a separate penalty. The archived contract on page 13 gives
+
+\mathline{C_{\rm auto}=ph,\qquad C_{\rm review}=0.10+0.15ph,\qquad C_{\rm hold}=0.10+0.10h.}
+
+Review reduces expected cost relative to an automatic action when $ph>0.10/0.85$. Comparing with hold gives $p<2/3$ for positive $h$. Both must hold if review is to be strictly preferred without a capacity constraint. If error severities differ, replace $ph$ with the conditional severity-weighted probability sum.
+
+The value of assigning an equal-cost review slot is $\min(C_{\rm auto},C_{\rm hold})-C_{\rm review}$. Exchange any selected case for a larger positive value from the unselected set. The exchange reduces cost and preserves capacity. Repetition proves the descending-value rule under additive costs. It fails for unequal reviewer time or when intervention changes other outcomes within the entity.
+
+\section{Results for the specified comparison}
 
 \begingroup 
 
@@ -96,7 +118,29 @@ Converting the signed interval to C5 minus C1 per thousand gives [35.47, 92.71].
 
 \endgroup
 
-\chaptertitle{03\quad ANALYSIS}{Ranking trade exceptions by avoidable loss}
+
+
+\section{Which gate failed?}
+
+The review budget of 20\% permits 2,400 interventions. At 19.10\% C1 uses about 2,292. C5's 36.30\% implies about 4,356, nearly two thousand over budget. The nominal policy constraint and realized manual load differ. C5 is already worse in harm despite the larger manual workload. Its performance under a forced cap would need a new replay.
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.4409\dimexpr\linewidth-27pt\relax}>{\raggedright\arraybackslash}p{0.18064\dimexpr\linewidth-27pt\relax}>{\raggedright\arraybackslash}p{0.18064\dimexpr\linewidth-27pt\relax}>{\raggedright\arraybackslash}p{0.19781\dimexpr\linewidth-27pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Comparison & \bfseries\color{Teal} C1 & \bfseries\color{Teal} C5 & \bfseries\color{Teal} C5 minus C1 \\
+\midrule
+Manual fraction & 19.10\% & 36.30\% & 17.20 pp \\
+Residual harm per thousand & 74.75 & 136.93 & 62.18 \\
+Stress harm per thousand & 141.45 & 362.71 & 221.26 \\
+Macro F1 & 0.96310 & 0.96449 & 0.00139 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The original interval uses C1 minus C5 per case. Negating the endpoints, reversing their order and multiplying by a thousand gives 35.47 to 92.71 for excess C5 harm. The 10,000 resamples draw entities with replacement, carrying complete sets of cases and preserving the 14-class denominator.
+
+The integrated software record for 0.4.0rc2 covers nine scenario checks with zero duplicate simulation effects and no external executions. It keeps C1 as fallback. The supplied message pairs, process logs, complaints and aggregate fails-to-deliver series support distinct contract or stress checks. None supplies matched case-level truth for the simulator's residual harm.
+
+\section{Ranking trade exceptions by avoidable loss}
 
 For trade $i$ let $a_i$ and $r_i$ denote the expected harm under automated and reviewed handling. Include review delay in $r_i$. Assume one slot per case and no change in the resolution of other cases. Define $b_i=a_i-r_i$.
 
@@ -125,33 +169,85 @@ Under an upper limit of $k$ reviews, selecting up to $k$ of the largest positive
 
 For illustration, distribute the observed C5 deficit uniformly over the displayed number of slots. At 20\% each slot would have to avert an additional 0.3109 harm units on average to close the gap. The hypothetical rows keep the deficit fixed. They are not results at new budgets.
 
-\chaptertitle{04\quad VERIFICATION}{Replaying a capacity constraint}
+
+
+\section{Case construction and controller experiments}
+
+\subsection{Root causes, observable states and group separation}
+
+{\small\sffamily\color{Muted}A1, pp. 9, 10\par}\nopagebreak
+
+The simulator uses a fixed 14-class root-cause universe: NO\_\allowbreak{}EXCEPTION plus thirteen operational exception types including stale or missing settlement instructions, counterparty, quantity, price, currency, and security mismatches, late allocation, missing affirmation, duplicate amendments, funding or securities shortages, and compliance holds. Each cause maps to an oracle action, a critical indicator where applicable, and a cause-dependent harm weight.
+
+Case snapshots combine categorical context such as state, product, route, currency, side, and generator family with numeric observables such as time in state, case age, deadline slack, event and artifact counts, document completeness, mismatch magnitudes, funding and securities ratios, and compliance score. Stress entities receive shifted cause probabilities, stronger observation noise, more missing values, more incomplete evidence, and occasional UNKNOWN routes.
+
+The split is a deterministic function of entity\_\allowbreak{}id. All cases belonging to an entity therefore share one partition. RSOP reference distributions are fit only on healthy training cases, temperature is fit on calibration data, and review thresholds are fit on the policy partition. This design reduces both representation leakage and policy tuning on the locked test set.
+
+The simulator is a controlled falsification environment. It supports mechanism and governance testing, but external validity remains unestablished until the same contracts are evaluated on institution-specific data.
+
+\subsection{Model ladder and construction of evidence}
+
+{\small\sffamily\color{Muted}A1, p. 11\par}\nopagebreak
+
+C1 uses scikit-learn HistogramGradientBoostingClassifier with learning rate 0.06, 160 iterations, 31 maximum leaf nodes, L2 regularization 0.2, early stopping, and a deterministic seed. It is deliberately strong enough that subsequent candidates must demonstrate operational value rather than defeating a weak baseline.
+
+Separate scalar temperatures are fit for C1 and C5 on the calibration partition by minimizing negative log likelihood within [0.35, 4.0]. Calibration changes confidence and routing behavior but does not change the underlying estimator classes. This separation matters because a better calibrated probability can still interact poorly with a cost model or evidence gate.
+
+RSOP converts raw time-in-state into a percentile relative to healthy training cases in the same state and product. If the exact cohort lacks the minimum reference count, it backs off to a state-level distribution and then a global healthy distribution. The transform adds state rank, RSOP percentile, delay pressure -log(1-u), path divergence, and reference backoff level. This representation addresses phase dependence. Sixty minutes in EXECUTED may indicate a different operational condition than sixty minutes in MATCHED. RSOP therefore asks how unusual the elapsed time is relative to comparable healthy cases rather than using raw duration alone.
+
+AEE converts class probabilities and observable evidence into a set of supported candidate actions. It limits the cumulative probability mass, caps the number of candidates, checks policy rules, and records evidence identifiers, policy status, verifier status, coverage, precision, recall, overreach, and envelope size. For C4 and C5, an evidence or policy failure is a hard HOLD, not a lower-priority review request.
+
+\subsection{Review assignment and statistical unit}
+
+{\small\sffamily\color{Muted}A1, pp. 12, 13\par}\nopagebreak
+
+EVR ranks eligible C5 cases by an approximation of avoidable harm. It combines one minus calibrated confidence, missing critical observables, incomplete evidence, predicted cause harm, expected human correction, review cost, and ensemble disagreement. Cases with non-positive EVR are not reviewed, and cases blocked by the evidence envelope consume manual capacity as HOLD.
+
+The review budget is floor(capacity times number of cases), reduced by hard holds. A threshold is fit on the policy partition. When multiple cases tie at the boundary, the deployment threshold excludes the entire tie instead of exceeding capacity. This is a conservative online replay contract.
+
+Residual harm per 1,000 is 1,000 times the mean per-case cost. Unsafe automated harm counts the full harm of incorrect SIMULATE decisions. A critical false greenlight is a critical case with an incorrect proposed action routed to SIMULATE.
+
+The locked analysis uses 10,000 percentile-bootstrap resamples. Entities, not individual rows, are sampled with replacement, and every sampled entity contributes all of its cases. The Macro-F1 procedure freezes the 14-class label universe before resampling so rare classes that disappear from one draw do not silently change the estimand. Harm comparisons use paired per-case costs and report baseline minus candidate. A positive interval supports improvement, while a negative interval supports deterioration.
+
+\subsection{Attribution under evidence loss}
+
+{\small\sffamily\color{Muted}A1, pp. 15, 16\par}\nopagebreak
+
+C3 reduced residual harm by 6.53 per 1,000 cases, or approximately 8.7\%, relative to C1 and reached the highest observed Macro-F1. However, the paired entity-cluster interval for C3-minus-C1 Macro-F1 was [-0.00189, 0.00717]. Since zero lies inside the interval, the predictive improvement is promising but not statistically confirmed under the locked resampling contract.
+
+The locked result establishes that the full C5 stack is operationally worse. It does not by itself identify one causal component. The most defensible analysis therefore separates observed facts from diagnostic hypotheses.
+
+Stress missingness and incomplete evidence may amplify hard holds and reduce useful review allocation.
+
+Macro-average label performance may improve on low-cost cases while action errors concentrate in high-harm cases.
+
+\subsection{Committed effects and recovery in simulation}
+
+{\small\sffamily\color{Muted}A1, pp. 17, 18\par}\nopagebreak
+
+The simulated effect is committed before the final state checkpoint. The qualification injects a crash in that gap. On replay, record\_\allowbreak{}simulation\_\allowbreak{}once returns the original receipt for the same idempotency key instead of creating a second effect. The runner then persists the final state. This establishes exactly-once behavior for the qualified simulation ledger, not for any external financial system.
+
+Qualification requires parity across reference, durable, and LangGraph paths. Correct initial and final routes. Exactly one effect for completed simulation. Zero effects for holds. Zero external receipts. Successful crash replay. Immutable release heads. And independent manifest verification.
+
+\section{Reproducing the comparison}
 
 \kicker{Audit unit\quad entity-disjoint trade}
 
 Reconstruct the 20\% queue before applying resolution costs. Compare a case that changes predicted class but stays in the queue with one that keeps its class but changes routing. Preserve related entities in the same bootstrap draw. Audit the nine workflow scenarios against their own execution log.
 
-\sub{Statistical considerations}
-
-A fixed threshold and a fixed workload answer different questions. Let $a_i$ be the review decision, $c_i$ the required capacity and $h_i$ the loss associated with an unresolved case. If $u_i$ is the fraction of that loss prevented by review, a simple accounting check is
-
-\mathline{\sum_i a_i c_i\le B,\qquad H=\sum_i h_i(1-a_i u_i).}
-
-With identical costs, constant unit benefit and perfect review, the score reduces to the count of missed positives. Unequal stakes or review durations break this equivalence. The expression also omits interactions between cases. When service delay alters later outcomes, use the recorded replay to measure those interactions.
-
-To check stability near the boundary, rebuild the queue from the scores using the stored tie rule. Log the last admitted and first excluded case. Reapply the capacity rule in each new cohort if service is allocated by rank. Holding the previously selected records fixed instead estimates performance conditional on that historical selection.
-
 \sub{Qualification and replay}
 
 Stage 5 binds the fixed model record to nine Stage 4 orchestration scenarios. The latter recorded zero duplicate simulation effects and zero external executions. Check the model run identity and the orchestration record separately before reconciling their dispositions. Integrated qualification passed, model promotion remained on hold and the archived release decision awaited external CI. C1 remains the reference. The software checks cannot turn the adverse harm comparison into a model improvement.
 
-\chaptertitle{05\quad SOURCES}{Evidence and references}
 
-\sub{FinOps-R}
 
-{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+\section{Study records and references}
+
+\subsection{Source files at the evidence revision}
 
 \begingroup\small\raggedright
+
+
 
 \entry{R1}{\href{https://github.com/ReviveCoding/FinOps-R/blob/07de57e2a6d3fbae3b04c4f0483b21651943dc14/README.md}{Project documentation}}
 
@@ -161,13 +257,27 @@ Stage 5 binds the fixed model record to nine Stage 4 orchestration scenarios. Th
 
 \entry{R4}{\href{https://github.com/ReviveCoding/FinOps-R/blob/07de57e2a6d3fbae3b04c4f0483b21651943dc14/artifacts/qualification/integrated_stage5_v1r1/integrated_qualification_decision.json}{artifacts/\allowbreak{}qualification/\allowbreak{}integrated\_\allowbreak{}stage5\_\allowbreak{}v1r1/\allowbreak{}integrated\_\allowbreak{}qualification\_\allowbreak{}decision.json}}
 
+
+
+\entry{E1}{\href{https://github.com/ReviveCoding/FinOps-R/blob/07de57e2a6d3fbae3b04c4f0483b21651943dc14/docs/DATASETS.md}{docs/\allowbreak{}DATASETS.md}}
+
+\entry{A1}{Jinwoo Bae. \emph{FinOps-R}. Author archive. Page references identify the material adapted in the experimental account.}
+
 \endgroup
 
-\sub{Methods and data}
+\subsection{Methods and data}
+
+
 
 Reject-option theory [M1] and selective classification [M2] treat the cost or coverage of withheld decisions. The FinOps simulation adds a finite review budget and case-specific consequences. The F1 analysis [M3] concerns an earlier classification stage.
 
+
+
+\textsf{\color{Teal}[S1]} Action error consequences enter the routing decision before cases are ordered.
+
 \begingroup\small\raggedright
+
+
 
 \entry{M1}{\href{https://doi.org/10.1109/TIT.1970.1054406}{C. K. Chow (1970). On optimum recognition error and reject tradeoff. IEEE Transactions on Information Theory. 10.1109/TIT.1970.1054406}}
 
@@ -175,9 +285,15 @@ Reject-option theory [M1] and selective classification [M2] treat the cost or co
 
 \entry{M3}{\href{https://arxiv.org/abs/1402.1892}{Zachary Chase Lipton, Charles Elkan, Balakrishnan Narayanaswamy (2014). Thresholding Classifiers to Maximize F1 Score. arXiv 1402.1892.}}
 
+
+
+\entry{S1}{\href{https://www.ijcai.org/Proceedings/01/Papers/133.pdf}{Charles Elkan (2001). The foundations of cost-sensitive learning. IJCAI, 973-978.}}
+
 \endgroup
 
-\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+\medskip\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+
 
 {\small\sffamily\href{https://github.com/ReviveCoding/FinOps-R}{ReviveCoding / FinOps-R}\par}
 
