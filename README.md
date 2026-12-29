@@ -4,6 +4,8 @@ FinOps-R is an end-to-end, risk-controlled benchmark for T+1 post-trade exceptio
 
 The project is deliberately honest about its evidence: case labels and outcomes come from TradeOps-Sim, not a bank. Public datasets remain isolated proxy or stress benchmarks. The framework demonstrates experimental and operational discipline; it does not claim production settlement improvement.
 
+At a simulated 20% review capacity on 12,000 locked TradeOps-Sim cases, C5 scored 0.00139 higher than C1 on macro-F1 but incurred 62.18 more units of residual harm per 1,000 cases. The study retained C1. [Decision criteria and results](TECHNICAL_REPORT.md)
+
 ## Why this repository is different
 
 - **A decision system, not only a classifier.** The primary objective is residual harm under a fixed manual-review capacity.
