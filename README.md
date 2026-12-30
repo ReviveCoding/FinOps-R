@@ -1,8 +1,8 @@
 # FinOps-R v0.4.0
 
-FinOps-R is an end-to-end, risk-controlled benchmark for T+1 post-trade exception resolution. It generates a leakage-safe controlled dataset, trains a fixed candidate ladder, calibrates decisions, allocates scarce human review, validates action evidence, measures residual harm and promotes a model only when every locked release gate passes.
+Which T+1 post-trade exceptions should receive human review? FinOps-R calibrates competing models, allocates a fixed review budget and checks the evidence for each action. A release requires passing every prespecified check, including the harm left after review.
 
-The project is deliberately honest about its evidence: case labels and outcomes come from TradeOps-Sim, not a bank. Public datasets remain isolated proxy or stress benchmarks. The framework demonstrates experimental and operational discipline; it does not claim production settlement improvement.
+TradeOps-Sim supplies the case labels and outcomes. Public datasets serve as separate proxy and stress tests. The simulations cannot establish an effect on live settlement.
 
 At a simulated 20% review capacity on 12,000 locked TradeOps-Sim cases, C5 scored 0.00139 higher than C1 on macro-F1 but incurred 62.18 more units of residual harm per 1,000 cases. The study retained C1. [Decision criteria and results](TECHNICAL_REPORT.md)
 
