@@ -2,9 +2,9 @@
 
 Which T+1 post-trade exceptions should receive human review? FinOps-R calibrates competing models, allocates a fixed review budget and checks the evidence for each action. A release requires passing every prespecified check, including the harm left after review.
 
-TradeOps-Sim supplies the case labels and outcomes. Public datasets serve as separate proxy and stress tests. The simulations cannot establish an effect on live settlement.
+On 12,000 locked TradeOps-Sim cases with a 20% review budget, the C5 ensemble improved macro-F1 by 0.00139 over the C1 gradient boosting model. Residual harm rose by 62.18 units per 1,000 cases, from 74.75 to 136.93. The study retained C1. [Decision criteria and results](TECHNICAL_REPORT.md)
 
-At a simulated 20% review capacity on 12,000 locked TradeOps-Sim cases, C5 scored 0.00139 higher than C1 on macro-F1 but incurred 62.18 more units of residual harm per 1,000 cases. The study retained C1. [Decision criteria and results](TECHNICAL_REPORT.md)
+TradeOps-Sim supplies the case labels and outcomes. Public datasets serve as separate proxy and stress tests. The simulations cannot establish an effect on live settlement.
 
 ## Why this repository is different
 
